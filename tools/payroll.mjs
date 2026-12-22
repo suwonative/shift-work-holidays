@@ -91,20 +91,23 @@ function tax(){
   finally{unlinkSync(path)}
   const amounts=[...txt.matchAll(/:\s*(\d{4,6})/g)].map(m=>+m[1]);
   assert(amounts.length>=3 && amounts[1]===amounts[2]);
-  const more=+match(txt,/:\s*\d{4,6}\s*\+\s*2[^\n]*?\s1\s+(\d{4,6})/)[0];
+  const more=+match(txt,/:\s*\d{4,6}\s*\+\s*2[\s\S]{0,85}?(\d{5,6})/)[0];
   const rows=[];
+  console.log('Child credits',amounts.slice(0,3),more);
   const baseline=data.tax.at(-1)[4];
   for(const line of txt.split(/\r?\n/)){
-    const nums=line.trim().split(/\s+/).map(n=>n==='-'?0:+n);
+    const nums=line.trim().replace(/[-−–]/g,' - ').trim().split(/\s+/).map(n=>n==='-'?0:+n);
     const index=rows.length;
     if(index>=baseline.length || nums[0]!==baseline[index][0])continue;
     if(nums[0]!==10000){
+      if(nums.length!==13)console.log('Unexpected row',line.slice(0,140));
       assert.equal(nums.length,13);
       assert.equal(nums.splice(1,1)[0],baseline[index+1][0]);
     }
     assert(nums.length===12 && nums.every(v=>Number.isInteger(v)&&v>=0&&v<=nums[0]*500));
     rows.push(nums);
   }
+  console.log('Validated rows',rows.length,rows.at(-1)?.[0]);
   assert(rows.length===647 && rows.at(-1)[1]>0);
   for(const n of ['31034600','13394600','7394600','6610600','1397000','25000'])assert(txt.slice(-1200).includes(n),'High income formula changed');
   const dates=[...t.text.matchAll(/별표 2의 개정규정은 (\d{4})년 (\d+)월 1일 이후 원천징수하는 경우/g)];
