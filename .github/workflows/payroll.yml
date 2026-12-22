@@ -2,7 +2,7 @@ name: Korean payroll
 on:
   workflow_dispatch:
   schedule:
-    - cron: '43 20 * * *'
+    - cron: '43 0 1 * *'
   push:
     paths:
       - 'tools/payroll.mjs'
