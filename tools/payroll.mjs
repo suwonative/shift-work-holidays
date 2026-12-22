@@ -6,7 +6,7 @@ const data=JSON.parse(readFileSync('payroll.json','utf8'));
 const today=new Date(Date.now()+9*3600000).toISOString().slice(0,10).replaceAll('-','');
 const month=Number(today.slice(0,6));
 function get(url,binary=false){
-  return execFileSync('curl',['-fsSL','--proto','=https','--max-time','45','--retry','2',url],
+  return execFileSync('curl',['-fsSL','--proto','=https','--max-time','45','--retry','2',new URL(url).href],
     {encoding:binary?null:'utf8',maxBuffer:16000000});
 }
 function match(text,pattern){
